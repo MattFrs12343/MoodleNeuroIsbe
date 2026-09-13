@@ -8,6 +8,11 @@ require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/course/modlib.php');
 
+// Script CLI sin sesión: create_module()/add_moduleinfo() exigen la capacidad
+// moodle/course:manageactivities del usuario actual. Se fija el admin del sitio.
+global $USER;
+$USER = get_admin();
+
 list($options, $unrecognized) = cli_get_params([
     'archivo'   => '',
     'categoria' => 'Módulos',
@@ -135,6 +140,11 @@ function add_resource(array $row, int $courseid, int $sectionnum): void {
         return;
     }
 
+    if ($type === 'video_label') {
+        add_label_resource($row, $courseid, $sectionnum);
+        return;
+    }
+
     if (in_array($type, ['audio_mp3', 'doc_pdf', 'doc_docx', 'doc_txt'], true)) {
         add_file_resource($row, $courseid, $sectionnum);
         return;
@@ -143,18 +153,50 @@ function add_resource(array $row, int $courseid, int $sectionnum): void {
     throw new Exception('tipo_recurso no válido: ' . $type);
 }
 
+/**
+ * Recurso Label: el video se previsualiza embebido directo en la página del curso
+ * (sin click extra) aprovechando el filtro core "Multimedia plugins", que convierte
+ * un <a href="youtu.be/ID"> en un reproductor embebido al renderizar el label.
+ */
+function add_label_resource(array $row, int $courseid, int $sectionnum): void {
+    if (!preg_match('~(?:youtu\.be/|youtube(?:-nocookie)?\.com/embed/)([A-Za-z0-9_-]+)~', $row['url_embed'], $m)) {
+        throw new Exception('No se pudo extraer VIDEO_ID de url_embed: ' . $row['url_embed']);
+    }
+    $videoid = $m[1];
+    $name = s($row['nombre_recurso']);
+    // iframe con loading="lazy": el navegador difiere los videos fuera de
+    // pantalla (fluidez con muchas aulas por Unidade) y NO usa la librería
+    // video.js (~944 KB). El tema estiliza .aula-card / .aula-video (16:9).
+    $html = '<div class="card aula-card mb-3"><div class="card-body">' .
+            '<h5 class="card-title">' . $name . '</h5>' .
+            '<div class="aula-video"><iframe src="https://www.youtube-nocookie.com/embed/' . $videoid . '?rel=0" ' .
+            'loading="lazy" title="' . $name . '" ' .
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" ' .
+            'allowfullscreen></iframe></div>' .
+            '</div></div>';
+
+    $mod = new stdClass();
+    $mod->modulename  = 'label';
+    $mod->course      = $courseid;
+    $mod->section     = $sectionnum;
+    $mod->visible     = 1;
+    $mod->name        = $row['nombre_recurso'];
+    $mod->introeditor = ['text' => $html, 'format' => FORMAT_HTML, 'itemid' => 0];
+    create_module($mod);
+}
+
 /** Recursos URL: video embed (YouTube) o video descarga (Dropbox). */
 function add_url_resource(array $row, int $courseid, int $sectionnum, bool $embed): void {
     $mod = new stdClass();
     $mod->modulename    = 'url';
     $mod->course        = $courseid;
     $mod->section       = $sectionnum;
+    $mod->visible       = 1;
     $mod->name          = $row['nombre_recurso'];
     $mod->externalurl   = $embed ? $row['url_embed'] : $row['url_dropbox'];
     $mod->display       = $embed ? 1 : 3; // embed | nueva ventana
     $mod->showdescription = 1;
-    $mod->intro         = $row['descripcion'];
-    $mod->introformat   = FORMAT_HTML;
+    $mod->introeditor   = ['text' => $row['descripcion'], 'format' => FORMAT_HTML, 'itemid' => 0];
     create_module($mod);
 }
 
@@ -170,14 +212,17 @@ function add_file_resource(array $row, int $courseid, int $sectionnum): void {
     $mod->modulename    = 'resource';
     $mod->course        = $courseid;
     $mod->section       = $sectionnum;
+    $mod->visible       = 1;
     $mod->name          = $row['nombre_recurso'];
     $mod->showdescription = 1;
-    $mod->intro         = $row['descripcion'];
-    $mod->introformat   = FORMAT_HTML;
+    $mod->introeditor   = ['text' => $row['descripcion'], 'format' => FORMAT_HTML, 'itemid' => 0];
     $mod->display       = $row['tipo_recurso'] === 'doc_docx' ? 1 : 0; // docx: fuerzo descarga
     $cm = create_module($mod);
 
-    $context = context_module::instance($cm->id);
+    // create_module()/add_moduleinfo() devuelven el id del course_module en
+    // ->coursemodule, NO en ->id (bug real: ->id no existe en el objeto devuelto,
+    // PHP lo evalúa como null con warning y el contexto resuelto quedaba mal).
+    $context = context_module::instance($cm->coursemodule);
     $fs = get_file_storage();
     $filerecord = (object)[
         'contextid'    => $context->id,

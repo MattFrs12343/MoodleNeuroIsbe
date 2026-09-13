@@ -69,8 +69,8 @@
 |---|---|
 | `YOUTUBE_EMBED_BASE` | `https://www.youtube-nocookie.com/embed/<VIDEO_ID>` |
 | `YOUTUBE_VISIBILIDAD` | `Não listado` (No listado) |
-| `DROPBOX_MODO` | Enlace privado (ver/descargar, no editar) |
-| `DROPBOX_ESTRUCTURA` | `MÓDULO NN/Unidade N/<archivo>` (espejo de la plataforma) |
+| `DROPBOX_MODO` | **DEPRECADO (2026-09-13)** — decisión del desarrollador: ya no se usa Dropbox para descarga. Válido solo para lo ya cargado (23 videos de `mod01`/`mod02`, lote `SDD-CAR-04`); no se piden más enlaces de Dropbox. |
+| `DROPBOX_ESTRUCTURA` | **DEPRECADO (2026-09-13)**, ver nota arriba |
 
 ## 6. Presupuesto cerrado
 
@@ -86,6 +86,6 @@
 |---|---|
 | NO tocar core | `theme/boost/*`, `lib/base`, `admin/*`, `mod/*` oficiales |
 | Videos | SOLO embed YouTube (no subir al hosting) |
-| Descargas de video | SOLO vía Dropbox (no alojar mp4 en host) |
+| Descargas de video | **CAMBIO (2026-09-13)**: ya NO se ofrece descarga vía Dropbox (decisión del desarrollador, motivo: simplificar el flujo — solo se sube a YouTube). Los videos nuevos van únicamente como `video_embed`, sin fila `video_dropbox` ni botón "Baixar". No se aloja mp4 en el host en ningún caso. |
 | Contenido del curso | **RESUELTO (2026-08-30)**: licencia de uso personal, **un solo usuario** (el Dr.). Auto-registro DESHABILITADO; sin altas de terceros. |
 | Idiomas | pt_BR único visible |

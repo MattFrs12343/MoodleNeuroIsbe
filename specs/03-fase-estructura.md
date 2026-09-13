@@ -41,25 +41,40 @@
 
 ---
 
-### SDD-EST-03 — Crear cursos Módulo NN (a demanda) ⏸️ BLOQUEADA
-> Bloqueada por datos reales del Dr.: número de módulos, orden y temas
-> (`docs/13-info-necesaria.md` §3, sin responder). No se improvisan nombres de módulos
-> inventados. Se retoma en cuanto llegue esa info; el mecanismo (plantilla + `create_course()`)
-> ya está probado y funcionando (ver SDD-EST-02).
-- **Entradas**: `NOMBRE_CURSO`, `SHORTNAME_CURSO`.
-- **Pasos**
-  1. Para cada módulo real: duplicar la plantilla o crear con: fullname `Módulo NN — <Tema>`, shortname `modNN`, categoría `Módulos`, formato `topics`.
-  2. En `summary` del curso: texto de presentación en pt-BR (aparece en la tarjeta de la portada).
-  3. Guardar imagen de curso (opcional) en `course_overviewfiles`.
-- **Verificación**
-  - `SELECT id, fullname FROM mdl_course WHERE format='topics';` → tantos como módulos.
-  - La portada (Fase 5) los lista.
+### SDD-EST-03 — Crear cursos Módulo NN ✅ (2026-09-01)
+- **Entradas reales**: el desarrollador entregó 2 links de Dropbox (compartidos por
+  Flavio Sallem, confirmado que es correcto — maneja el contenido en nombre del Dr.), sin
+  subcarpetas `Unidade N` (listas planas de archivos). Se leyó el contenido real de ambas
+  carpetas con Chrome headless + CDP (extensión de Chrome no conectada, mismo método ya
+  documentado en la skill `boost-theme-custom-global`) y se propuso un mapeo a
+  Módulo/Unidade basado solo en los nombres de archivo ya existentes (sin inventar temas),
+  confirmado por el desarrollador:
+  - **`mod01` — Módulo 01 — Miopatias** (carpeta "CURSO MIOPATIAS", 7 videos): 1 sola
+    Unidade (los nombres no marcan un quiebre temático entre ellos).
+  - **`mod02` — Módulo 02 — Aprovados 2026** (carpeta "APROVADOS 2026", 16 videos): 3
+    Unidades, agrupadas por el propio cambio de tema en el nombre de cada aula
+    (Anatomia e Funções Corticais / Anatomia Medular e Síndromes Medulares / Anatomia dos
+    Nervos Periféricos e Núcleos da Base).
+- **Pasos ejecutados**: script temporal (mismo patrón que SDD-EST-02: `create_course()` +
+  `course_create_sections_if_missing()`, borrado del servidor tras usarlo) vía SSH
+  (`ssh matiasf6@sh006.hostgator.net`, PowerShell — el Bash tool de este entorno no
+  resuelve el hostname del hosting, usar PowerShell para cualquier SSH/SCP de ahora en
+  más). Ambos cursos creados con `visible=1` (a diferencia de `mod00`, que es plantilla
+  oculta) y `summary` en pt-BR describiendo el contenido real de cada módulo (derivado de
+  los nombres de las aulas, no inventado).
+- **Verificación** (script `$DB->get_records_select`, no solo el eco del script de creación)
+  - `mdl_course`: id=3 `mod01` "Módulo 01 — Miopatias" visible=1; id=4 `mod02`
+    "Módulo 02 — Aprovados 2026" visible=1.
+  - `mdl_course_sections`: mod01 → sección 0 "Avisos e Introdução", sección 1
+    "Unidade 1 — Miopatias". mod02 → sección 0 "Avisos e Introdução", secciones 1–3 con
+    los 3 nombres de unidad reales.
 - **DoD**
-  - [ ] Uno por módulo, con summary e imagen.
+  - [x] Uno por módulo, con summary. (Imagen de curso: pendiente, opcional, sin imágenes
+    entregadas para portadas de curso — no bloqueante).
 
 ---
 
-### SDD-EST-04 — Convención de nombres (adopción por fase 4) 🟡 fijada, uso real pendiente
+### SDD-EST-04 — Convención de nombres (adopción por fase 4) ✅ (2026-09-13)
 - **Regla** (documentada para el script de importación):
   - Curso: `modNN`
   - Sección 0: `Avisos e Introdução` · Secciones: `Unidade N — <Subtema>`
@@ -67,7 +82,29 @@
   - Documento: `<Tipo> — <descripción>` (ej. `PDF — Apuntes Unidade 1`)
 - **Verificación**
   - Ya aplicada en la plantilla `mod00` (SDD-EST-02: secciones `Unidade 1`..`5`).
-  - Falta verificar contra el CSV real de la Fase 4 (bloqueada, ver SDD-EST-03/SDD-CAR-02).
+  - Aplicada en la carga real completa (`specs/plantillas/lista_lote2_completo.csv`, 193
+    filas): 176 recursos usan `Vídeo da aula N — <Tema>` (títulos originales ALL CAPS del
+    Excel del Dr. convertidos a Título pt-BR, preservando siglas médicas — AVC, TCE, EEG,
+    HIV, SNP, etc. — mediante lista curada); los 11 sin número de aula (Discussão Prova de
+    Título / Simulados) usan una variante libre coherente (`Discussão Prova de Título 2025
+    — Parte N`, `Simulado 2026 — N`).
 - **DoD**
   - [x] Convención fijada.
-  - [ ] Usada en carga real — pendiente de Fase 4.
+  - [x] Usada en carga real — 193/193 recursos, ver `specs/04-fase-carga.md` SDD-CAR-02/03.
+
+### SDD-EST-05 — Ampliación de `mod02` a 23 Unidades ✅ (2026-09-13)
+- **Motivo**: el inventario real de `NEUROANATOMIA` (Excel del Dr.) resultó ser 186 videos,
+  no 16 — el temario completo de preparación "Aprovados 2026" (anatomia, cefaleia,
+  epilepsia, sono, demências, AVC, transtornos do movimento, doenças inflamatórias,
+  neuroinfectologia, neurooncologia, TCE/neuroUTI, neuropediatria, neuro-oftalmologia,
+  neurotoxicologia, SNP, revisão de miopatias, discussões de prova e simulados).
+- **Decisión** (confirmada por el desarrollador, sin inventar cursos nuevos): se mantiene
+  UN SOLO curso `mod02` — "Módulo 02 — Aprovados 2026" — y se agregan Unidades 4 a 23 en
+  orden clínico/cronológico según el número de aula original, continuando las Unidades 1-3
+  ya existentes (Anatomia). Detalle completo del mapeo Unidade↔rango de aulas en
+  `docs/CHANGELOG.md` (entrada 2026-09-13).
+- **Verificación**: SQL sobre `mdl_course_sections`/`mdl_course_modules` — 23 Unidades con
+  su nombre correcto y conteo de recursos esperado por Unidade (ver Historial en
+  `docs/CHANGELOG.md`).
+- **DoD**
+  - [x] 23 Unidades creadas y verificadas.

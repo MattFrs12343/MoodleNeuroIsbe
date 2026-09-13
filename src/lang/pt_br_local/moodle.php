@@ -9,3 +9,11 @@
 // esta copia en el repo es solo referencia versionada).
 $string['welcomeback'] = '';
 $string['welcometosite'] = '';
+
+// "Cursos disponíveis" (get_string('availablecourses'), core moodle.php) confundía al
+// usuario logueado: la Página Principal ya tiene un botón "Ir para Meus cursos" en el
+// hero, y más abajo esta misma lista mostraba los mismos módulos bajo un título que
+// suena a catálogo público. Renombrado para dejar claro que es acceso directo a los
+// suyos, no algo distinto. Verificado (course/renderer.php) que esta clave se usa
+// EXCLUSIVAMENTE en esa sección — no afecta ningún otro lugar del sitio.
+$string['availablecourses'] = 'Seus módulos';

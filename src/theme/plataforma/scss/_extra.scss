@@ -463,7 +463,8 @@ body.pagelayout-login {
 // desaparecer. Escopado a pagelayout-frontpage para no afectar el título de
 // ninguna otra página del sitio (todas comparten esta misma clase de Moodle).
 // ---------------------------------------------------------------------------
-body.pagelayout-frontpage .page-header-headings h1 {
+body.pagelayout-frontpage .page-header-headings h1,
+body.pagelayout-mycourses .page-header-headings h1 {
     display: inline-block;
     background: linear-gradient(90deg, $blue-deep 0%, $sky 100%);
     -webkit-background-clip: text;
@@ -549,26 +550,30 @@ body.pagelayout-frontpage.notloggedin #page {
     background-size: 170px 170px;
 }
 
-// Vista logueada (Página Principal ya con sesión + Meus cursos) — diseño
-// DISTINTO al de puntos/líneas ("constelaciones"): un degradado suave tipo
-// "mesh" con varias manchas de color superpuestas, sin ningún punto ni línea,
-// en los mismos azules de marca. Pedido explícito del desarrollador de
-// cambiar ese fondo por otra cosa, no solo sumarle color encima del patrón.
+// Vista logueada (Página Principal ya con sesión + Meus cursos) — antes era un
+// degradado suave tipo "mesh" (manchas de color difuminadas, "aurora"). El
+// desarrollador pidió reemplazarlo por algo con más carácter: neuronas
+// dibujadas de verdad (soma + dendritas ramificadas + axón con terminales
+// sinápticas), no manchas difusas ni la red abstracta de puntos/líneas del
+// login/portada pública. Mismos azules de marca ($sky para dendritas, más
+// suave; $blue-deep para soma/axón, más marcado) para que se lea como parte
+// de la misma identidad visual, sin repetir literalmente el patrón "sinapse".
+$neuron-bg-light: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'340'%20height%3D'340'%20viewBox%3D'0%200%20340%20340'%3E%3Cdefs%3E%0A%20%20%20%20%3CradialGradient%20id%3D'glow1'%20cx%3D'50%25'%20cy%3D'50%25'%20r%3D'50%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0.28'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0'%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'dend1'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'100%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'.55'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'axon1'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'0%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23134074'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%3Ccircle%20cx%3D'72'%20cy%3D'58'%20r%3D'27.3'%20fill%3D'url(%23glow1)'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q51.4%2056.6%2038.9%2044.6'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'2.52'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q59.2%2057.1%2051.5%2049.7'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q65.8%2057.6%2062.1%2054.0'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'0.84'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M38.9%2044.6%20Q28.3%2044.1%2024.1%2047.2'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M38.9%2044.6%20Q34.4%2035.0%2029.7%2032.8'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q65.8%2034.5%2049.1%2022.8'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'2.52'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q68.1%2043.4%2057.8%2036.2'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q70.1%2051.0%2065.1%2047.4'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'0.84'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M49.1%2022.8%20Q39.3%2015.1%2033.1%2015.3'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M49.1%2022.8%20Q51.3%2010.4%2048.2%205.2'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q64.2%2031.1%2073.7%209.7'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'2.52'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q67.2%2041.4%2073.0%2028.1'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q69.7%2049.9%2072.5%2043.5'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'0.84'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M73.7%209.7%20Q69.5%20-4.0%2063.5%20-7.8'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M73.7%209.7%20Q83.9%20-0.4%2084.4%20-7.5'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q78.7%2038.5%2093.5%2029.5'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'2.52'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q76.1%2045.9%2085.3%2040.3'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q74.0%2052.1%2078.4%2049.4'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'0.84'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M93.5%2029.5%20Q96.8%2019.4%2094.8%2014.6'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M93.5%2029.5%20Q104.0%2027.7%20107.3%2023.6'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q96.3%2057.2%20111.5%2043.6'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'2.52'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q87.1%2057.5%2096.5%2049.1'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q79.3%2057.8%2083.8%2053.7'%20fill%3D'none'%20stroke%3D'url(%23dend1)'%20stroke-width%3D'0.84'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M111.5%2043.6%20Q121.2%2035.8%20122.3%2029.7'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M111.5%2043.6%20Q123.0%2048.5%20128.8%2046.7'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.24'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q67.3%20128.1%2074.4%20171.4'%20fill%3D'none'%20stroke%3D'url(%23axon1)'%20stroke-width%3D'2.31'%20stroke-linecap%3D'round'%20opacity%3D'0.55'%2F%3E%3Cpath%20d%3D'M72.0%2058.0%20Q67.3%20128.1%2074.4%20171.4'%20fill%3D'none'%20stroke%3D'url(%23axon1)'%20stroke-width%3D'1.16'%20stroke-linecap%3D'round'%20opacity%3D'0.40'%2F%3E%3Cpath%20d%3D'M74.4%20171.4%20Q87.2%20184.8%2090.1%20193.7'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.40'%2F%3E%3Ccircle%20cx%3D'90.1'%20cy%3D'193.7'%20r%3D'2.10'%20fill%3D'%23134074'%20opacity%3D'0.42'%2F%3E%3Cpath%20d%3D'M74.4%20171.4%20Q80.0%20189.1%2078.7%20198.3'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.40'%2F%3E%3Ccircle%20cx%3D'78.7'%20cy%3D'198.3'%20r%3D'2.10'%20fill%3D'%23134074'%20opacity%3D'0.42'%2F%3E%3Cpath%20d%3D'M74.4%20171.4%20Q71.0%20189.7%2065.6%20197.2'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.40'%2F%3E%3Ccircle%20cx%3D'65.6'%20cy%3D'197.2'%20r%3D'2.10'%20fill%3D'%23134074'%20opacity%3D'0.42'%2F%3E%3Cpath%20d%3D'M74.4%20171.4%20Q64.4%20187.1%2056.5%20192.0'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.95'%20stroke-linecap%3D'round'%20opacity%3D'0.40'%2F%3E%3Ccircle%20cx%3D'56.5'%20cy%3D'192.0'%20r%3D'2.10'%20fill%3D'%23134074'%20opacity%3D'0.42'%2F%3E%3Cellipse%20cx%3D'72'%20cy%3D'58'%20rx%3D'7.3500000000000005'%20ry%3D'5.88'%20fill%3D'%23134074'%20opacity%3D'0.60'%2F%3E%3Cellipse%20cx%3D'70.425'%20cy%3D'56.425'%20rx%3D'2.7300000000000004'%20ry%3D'1.8900000000000001'%20fill%3D'%23fff'%20opacity%3D'0.22'%2F%3E%3Cdefs%3E%0A%20%20%20%20%3CradialGradient%20id%3D'glow2'%20cx%3D'50%25'%20cy%3D'50%25'%20r%3D'50%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0.1736'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0'%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'dend2'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'100%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'.55'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'axon2'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'0%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23134074'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%3Ccircle%20cx%3D'250'%20cy%3D'90'%20r%3D'18.72'%20fill%3D'url(%23glow2)'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q237.7%2082.9%20233.6%2071.8'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.73'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q242.4%2085.6%20239.8%2078.7'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.08'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q246.3%2087.9%20245.1%2084.5'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'0.58'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M233.6%2071.8%20Q227.2%2068.3%20223.7%2069.0'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M233.6%2071.8%20Q233.8%2064.5%20231.5%2061.8'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q242.9%2074.9%20246.5%2061.4'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.73'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q245.6%2080.6%20247.8%2072.3'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.08'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q247.9%2085.5%20248.9%2081.4'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'0.58'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M246.5%2061.4%20Q242.7%2053.7%20238.9%2052.0'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M246.5%2061.4%20Q251.5%2054.5%20251.2%2050.3'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q263.8%2076.7%20265.5%2060.8'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.73'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q258.6%2081.8%20259.6%2071.9'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.08'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q254.1%2086.0%20254.7%2081.2'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'0.58'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M265.5%2060.8%20Q267.1%2051.0%20264.6%2046.9'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M265.5%2060.8%20Q274.9%2057.6%20277.3%2053.4'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q264.0%2087.8%20271.8%2078.9'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.73'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q258.7%2088.6%20263.5%2083.1'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.08'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q254.2%2089.3%20256.5%2086.7'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'0.58'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M271.8%2078.9%20Q276.9%2073.6%20277.1%2070.1'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M271.8%2078.9%20Q278.8%2080.9%20282.1%2079.4'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q266.3%2086.5%20278.6%2093.0'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.73'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q260.1%2087.8%20267.8%2091.9'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'1.08'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q254.9%2089.0%20258.6%2090.9'%20fill%3D'none'%20stroke%3D'url(%23dend2)'%20stroke-width%3D'0.58'%20stroke-linecap%3D'round'%20opacity%3D'0.21'%2F%3E%3Cpath%20d%3D'M278.6%2093.0%20Q287.0%2091.1%20289.5%2087.7'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M278.6%2093.0%20Q284.3%2099.5%20288.4%20100.1'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.15'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q243.5%20137.8%20246.3%20167.7'%20fill%3D'none'%20stroke%3D'url(%23axon2)'%20stroke-width%3D'1.58'%20stroke-linecap%3D'round'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M250.0%2090.0%20Q243.5%20137.8%20246.3%20167.7'%20fill%3D'none'%20stroke%3D'url(%23axon2)'%20stroke-width%3D'0.79'%20stroke-linecap%3D'round'%20opacity%3D'0.25'%2F%3E%3Cpath%20d%3D'M246.3%20167.7%20Q254.5%20177.5%20256.1%20183.7'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.25'%2F%3E%3Ccircle%20cx%3D'256.1'%20cy%3D'183.7'%20r%3D'1.44'%20fill%3D'%23134074'%20opacity%3D'0.26'%2F%3E%3Cpath%20d%3D'M246.3%20167.7%20Q249.4%20180.0%20248.1%20186.3'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.25'%2F%3E%3Ccircle%20cx%3D'248.1'%20cy%3D'186.3'%20r%3D'1.44'%20fill%3D'%23134074'%20opacity%3D'0.26'%2F%3E%3Cpath%20d%3D'M246.3%20167.7%20Q243.2%20180.0%20239.1%20184.9'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.25'%2F%3E%3Ccircle%20cx%3D'239.1'%20cy%3D'184.9'%20r%3D'1.44'%20fill%3D'%23134074'%20opacity%3D'0.26'%2F%3E%3Cpath%20d%3D'M246.3%20167.7%20Q238.8%20177.9%20233.2%20181.0'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.65'%20stroke-linecap%3D'round'%20opacity%3D'0.25'%2F%3E%3Ccircle%20cx%3D'233.2'%20cy%3D'181.0'%20r%3D'1.44'%20fill%3D'%23134074'%20opacity%3D'0.26'%2F%3E%3Cellipse%20cx%3D'250'%20cy%3D'90'%20rx%3D'5.04'%20ry%3D'4.032'%20fill%3D'%23134074'%20opacity%3D'0.37'%2F%3E%3Cellipse%20cx%3D'248.92'%20cy%3D'88.92'%20rx%3D'1.8719999999999999'%20ry%3D'1.296'%20fill%3D'%23fff'%20opacity%3D'0.14'%2F%3E%3Cdefs%3E%0A%20%20%20%20%3CradialGradient%20id%3D'glow3'%20cx%3D'50%25'%20cy%3D'50%25'%20r%3D'50%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0.22400000000000003'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'0'%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'dend3'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'100%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%20stop-opacity%3D'.55'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D'axon3'%20x1%3D'0%25'%20y1%3D'0%25'%20x2%3D'0%25'%20y2%3D'100%25'%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23134074'%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D'100%25'%20stop-color%3D'%233E92CC'%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%3Ccircle%20cx%3D'170'%20cy%3D'230'%20r%3D'22.099999999999998'%20fill%3D'url(%23glow3)'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q153.4%20232.4%20141.5%20225.0'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'2.04'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q159.7%20231.5%20152.4%20226.9'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'1.27'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q165.0%20230.7%20161.5%20228.5'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'0.68'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M141.5%20225.0%20Q133.0%20226.3%20130.3%20229.5'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M141.5%20225.0%20Q136.4%20218.1%20132.2%20217.2'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q152.4%20221.1%20146.0%20206.0'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'2.04'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q159.1%20224.5%20155.1%20215.1'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'1.27'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q164.7%20227.3%20162.8%20222.8'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'0.68'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M146.0%20206.0%20Q136.9%20201.5%20132.0%20202.7'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M146.0%20206.0%20Q145.6%20195.8%20142.3%20192.2'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q173.2%20207.6%20163.2%20191.5'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'2.04'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q172.0%20216.1%20165.8%20206.1'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'1.27'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q171.0%20223.3%20168.0%20218.4'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'0.68'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M163.2%20191.5%20Q157.6%20181.3%20152.2%20179.3'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M163.2%20191.5%20Q169.6%20181.7%20168.8%20176.1'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q172.0%20213.4%20182.2%20203.8'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'2.04'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q171.2%20219.7%20177.6%20213.8'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'1.27'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q170.6%20225.0%20173.7%20222.1'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'0.68'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M182.2%20203.8%20Q183.1%20195.2%20180.7%20191.8'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M182.2%20203.8%20Q190.2%20200.6%20192.2%20196.8'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q182.6%20214.9%20198.8%20212.0'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'2.04'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q177.8%20220.6%20187.9%20218.8'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'1.27'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q173.8%20225.5%20178.7%20224.6'%20fill%3D'none'%20stroke%3D'url(%23dend3)'%20stroke-width%3D'0.68'%20stroke-linecap%3D'round'%20opacity%3D'0.27'%2F%3E%3Cpath%20d%3D'M198.8%20212.0%20Q205.2%20204.1%20205.1%20199.1'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M198.8%20212.0%20Q208.8%20213.9%20213.1%20211.5'%20fill%3D'none'%20stroke%3D'%233E92CC'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.19'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q167.9%20286.9%20174.8%20321.7'%20fill%3D'none'%20stroke%3D'url(%23axon3)'%20stroke-width%3D'1.87'%20stroke-linecap%3D'round'%20opacity%3D'0.44'%2F%3E%3Cpath%20d%3D'M170.0%20230.0%20Q167.9%20286.9%20174.8%20321.7'%20fill%3D'none'%20stroke%3D'url(%23axon3)'%20stroke-width%3D'0.94'%20stroke-linecap%3D'round'%20opacity%3D'0.32'%2F%3E%3Cpath%20d%3D'M174.8%20321.7%20Q185.5%20332.2%20188.1%20339.3'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.32'%2F%3E%3Ccircle%20cx%3D'188.1'%20cy%3D'339.3'%20r%3D'1.70'%20fill%3D'%23134074'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M174.8%20321.7%20Q179.8%20335.9%20179.0%20343.4'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.32'%2F%3E%3Ccircle%20cx%3D'179.0'%20cy%3D'343.4'%20r%3D'1.70'%20fill%3D'%23134074'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M174.8%20321.7%20Q172.6%20336.5%20168.3%20342.8'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.32'%2F%3E%3Ccircle%20cx%3D'168.3'%20cy%3D'342.8'%20r%3D'1.70'%20fill%3D'%23134074'%20opacity%3D'0.34'%2F%3E%3Cpath%20d%3D'M174.8%20321.7%20Q167.2%20334.6%20160.9%20338.8'%20fill%3D'none'%20stroke%3D'%23134074'%20stroke-width%3D'0.77'%20stroke-linecap%3D'round'%20opacity%3D'0.32'%2F%3E%3Ccircle%20cx%3D'160.9'%20cy%3D'338.8'%20r%3D'1.70'%20fill%3D'%23134074'%20opacity%3D'0.34'%2F%3E%3Cellipse%20cx%3D'170'%20cy%3D'230'%20rx%3D'5.95'%20ry%3D'4.76'%20fill%3D'%23134074'%20opacity%3D'0.48'%2F%3E%3Cellipse%20cx%3D'168.725'%20cy%3D'228.725'%20rx%3D'2.21'%20ry%3D'1.53'%20fill%3D'%23fff'%20opacity%3D'0.18'%2F%3E%3C%2Fsvg%3E");
+
 body.pagelayout-frontpage:not(.notloggedin) #page,
 body.pagelayout-mycourses #page {
-    background-image:
-        radial-gradient(900px 620px at 6% 0%, rgba($sky, .22) 0%, rgba($sky, 0) 55%),
-        radial-gradient(800px 560px at 96% 18%, rgba($blue-deep, .16) 0%, rgba($blue-deep, 0) 55%),
-        radial-gradient(1000px 700px at 50% 115%, rgba($blue, .18) 0%, rgba($blue, 0) 55%);
-    background-repeat: no-repeat, no-repeat, no-repeat;
-    background-attachment: fixed, fixed, fixed;
+    background-color: $mist;
+    background-image: $neuron-bg-light;
+    background-repeat: repeat;
+    background-size: 340px 340px;
+    background-attachment: fixed;
 
     // En móvil `background-attachment: fixed` es problemático (iOS Safari lo
     // ignora o lo renderiza mal, con saltos al hacer scroll). Se pasa a `scroll`
-    // bajo 768px — el degradado sigue viéndose igual, solo se mueve con el
+    // bajo 768px — el patrón sigue viéndose igual, solo se mueve con el
     // contenido en vez de quedar fijo al viewport.
     @media (max-width: 767px) {
-        background-attachment: scroll, scroll, scroll;
+        background-attachment: scroll;
     }
 }
 
@@ -604,6 +609,68 @@ body.pagelayout-frontpage {
 }
 
 // ---------------------------------------------------------------------------
+// Lenguaje visual compartido de "tarjeta de curso/módulo".
+// Un solo placeholder (%course-tile) reúne el look común (fondo, radio, sombra,
+// acento superior, elevación al hover) para las TRES superficies que muestran
+// cursos: la grilla propia (.modulo-card), "Meus cursos" (block_myoverview) y el
+// listado nativo "Cursos disponíveis" de la Página Principal (.coursebox). Antes
+// estaba duplicado en cada una; centralizarlo evita que se desincronicen.
+// ---------------------------------------------------------------------------
+%course-tile {
+    background: #fff;
+    border: 0;
+    border-radius: $card-radius;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba($navy, .08);
+    border-top: 3px solid transparent;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba($navy, .14);
+        border-top-color: $sky;
+    }
+}
+
+// Degradado sutil compartido para el banner del curso (acotado al borde derecho,
+// sobre la ilustración): mismo criterio que ya se validó en las carátulas — deja
+// libre el nombre del módulo que la imagen trae escrito a la izquierda.
+@mixin course-banner-scrim {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to left, rgba($navy, .5) 0%, rgba($navy, .12) 22%, rgba($navy, 0) 38%);
+    pointer-events: none;
+}
+
+// ---------------------------------------------------------------------------
+// Estados de carga (percepción de velocidad). Mientras el banner del curso baja,
+// el contenedor muestra un "skeleton" con un barrido de brillo (shimmer); cuando
+// la imagen aparece, entra con un fundido suave. Todo CSS puro (sin JS que trabe
+// la carga) y con `aspect-ratio` ya reservando el alto, así no hay saltos.
+// Respeta `prefers-reduced-motion`.
+// ---------------------------------------------------------------------------
+@keyframes banner-shimmer {
+    0%   { background-position: 150% 0; }
+    100% { background-position: -150% 0; }
+}
+@keyframes banner-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+%banner-skeleton {
+    background-color: $mist;
+    background-image: linear-gradient(100deg,
+        rgba($sky, 0) 30%, rgba($sky, .22) 50%, rgba($sky, 0) 70%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: banner-shimmer 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    %banner-skeleton { animation: none; }
+}
+
+// ---------------------------------------------------------------------------
 // "Mis cursos" (block_myoverview) — se homologa al lenguaje de .modulo-card.
 // Clases verificadas contra las plantillas reales (course/templates/coursecard.mustache,
 // blocks/myoverview/templates/*): contenedor .block-myoverview .card.course-card, imagen
@@ -612,23 +679,36 @@ body.pagelayout-frontpage {
 // ---------------------------------------------------------------------------
 .block-myoverview {
     .course-card {
-        border: 0;
-        border-radius: $card-radius;
-        overflow: hidden;
-        box-shadow: 0 2px 10px rgba($navy, .08);
-        border-top: 3px solid transparent;
-        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-
-        &:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba($navy, .14);
-            border-top-color: $sky;
-        }
+        @extend %course-tile;
     }
+    // La imagen la inserta Moodle como background-image INLINE (mustache), así que
+    // para sumarle un degradado sin pelear especificidad contra el inline style se usa
+    // una capa aparte (::after) encima, en vez de tocar la propiedad background-image.
+    //
+    // Antes tenía `height:110px` fijo: como esta grilla usa 1 columna en móvil pero
+    // 3 en escritorio (`row-cols-lg-3` de `core_course/coursecards`), a 110px fijos
+    // la tarjeta angosta de escritorio dejaba un banner chico e ilegible, mientras
+    // que en móvil (tarjeta ancha) se veía bien — por eso "en compu no tanto". Se
+    // reemplaza por `aspect-ratio` (igual que en "Cursos disponíveis"): la altura
+    // escala con el ancho real de la tarjeta en cualquier cantidad de columnas.
     .card-img-top {
-        height: 110px;
+        position: relative;
+        height: auto;
+        aspect-ratio: #{"3 / 1"}; // scssphp trataría `3 / 1` sin comillas como división
         background-size: cover;
         background-position: center;
+        // Placeholder liso mientras baja la imagen (aquí la imagen real es el
+        // background-image inline del elemento, así que NO se le pone el shimmer
+        // animado: animaría el propio banner ya cargado). Solo color de relleno.
+        background-color: $mist;
+
+        &::after { @include course-banner-scrim; }
+    }
+    // Un poco de aire vertical entre filas de tarjetas (variable de gutter de
+    // Bootstrap que usa el `row` de `core_course/coursecards`) para que la grilla
+    // no se vea apretada en escritorio.
+    .card-grid {
+        --bs-gutter-y: .9rem;
     }
     .coursename {
         font-family: $font-family-display;
@@ -653,6 +733,96 @@ body.pagelayout-frontpage {
             background-color: $blue-deep;
             border-color: $blue-deep;
             color: #fff;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// "Cursos disponíveis" — listado nativo de la Página Principal (logueado).
+// Markup real verificado con CDP (core_course_renderer):
+//   .frontpage-course-list-all > .coursebox
+//     > .info    > h3.coursename > a           (nombre + link)
+//     > .content > .d-flex > .courseimage > img (banner overviewfiles)
+//                          > .flex-grow-1 > .summary > .no-overflow
+// Por defecto Moodle lo dibuja como fila con la imagen en un thumbnail de 100px
+// (el nombre escrito dentro del banner quedaba ilegible). Se reconstruye como
+// grilla de tarjetas con el banner a ancho completo.
+// ---------------------------------------------------------------------------
+.frontpage-course-list-all {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .coursebox {
+        @extend %course-tile;
+        display: flex;               // columna para reordenar banner/nombre/resumen
+        flex-direction: column;
+        margin: 0;
+        padding: 0 0 1.1rem;
+
+        // La fila interna (Bootstrap .d-flex) deja de ser fila: banner arriba a
+        // todo el ancho, resumen debajo. `.d-flex` es utilidad Bootstrap con
+        // `display:flex!important` (medido con CDP), así que hace falta `!important`.
+        .content .d-flex {
+            display: block !important;
+        }
+
+        .info {
+            order: 2;                 // el nombre-texto va debajo del banner
+            padding: .9rem 1.15rem 0;
+        }
+        .content {
+            order: 1;
+        }
+
+        // Anidados bajo .coursebox a propósito: core define
+        // `.coursebox .content .courseimage img{max-width:100px}` (3 clases,
+        // medido con CDP); estas reglas necesitan la misma especificidad para
+        // ganarle por orden de fuente.
+        .coursename {
+            margin: 0;
+            font-family: $font-family-display;
+            font-size: 1.1rem;
+            font-weight: 600;
+
+            a { color: $navy; }
+            a:hover { color: $blue-deep; }
+        }
+
+        // Banner a ancho completo. `aspect-ratio` reserva el alto ANTES de que la
+        // imagen cargue (sin salto de layout / reflow al terminar la descarga), y el
+        // color de fondo actúa de placeholder mientras baja — carga fluida, sin
+        // parpadeos. La imagen es 3:1 exacta, así que `cover` no recorta el nombre.
+        .courseimage {
+            @extend %banner-skeleton;  // shimmer mientras el <img> baja (aquí la
+            position: relative;        // imagen es un hijo, no el background: el
+            width: 100%;               // shimmer del padre asoma hasta que carga.
+
+            img {
+                display: block;
+                width: 100%;
+                max-width: none;      // libera el tope de 100px del core
+                aspect-ratio: #{"3 / 1"}; // scssphp dividiría `3 / 1`; string lo evita
+                height: auto;
+                object-fit: cover;
+                animation: banner-fade-in .5s ease; // entra con fundido al cargar
+            }
+
+            &::after { @include course-banner-scrim; }
+        }
+
+        .summary {
+            padding: .5rem 1.15rem 0;
+
+            .no-overflow {
+                color: $gray;
+                font-size: .9rem;
+                line-height: 1.4;
+            }
         }
     }
 }
@@ -766,19 +936,8 @@ $icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 }
 
 .modulo-card {
+    @extend %course-tile;
     position: relative;
-    background: #fff;
-    border-radius: $card-radius;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba($navy, .08);
-    border-top: 3px solid transparent;
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-
-    &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 24px rgba($navy, .14);
-        border-top-color: $sky;
-    }
 
     .modulo-card-img {
         width: 100%;
@@ -863,4 +1022,80 @@ $icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 a:focus-visible, button:focus-visible, .btn:focus-visible {
     outline: 2px solid $sky;
     outline-offset: 2px;
+}
+
+// ---------------------------------------------------------------------------
+// Aulas dentro del curso (Módulo NN → Unidade N) — tarjeta con reproductor
+// embebido. Cada aula es un mod_label cuyo intro trae:
+//   · Video: <iframe loading="lazy"> a youtube-nocookie (16:9 responsivo).
+//   · Audio (solo lote 1): <audio preload="none"> nativo.
+// NINGUNO usa el filtro video.js → la librería de ~944 KB no se carga en estos
+// cursos. `loading="lazy"` hace que el navegador difiera los videos fuera de
+// pantalla (fluidez con muchas aulas por Unidade). Ver docs/CHANGELOG.md 2026-09-13.
+// ---------------------------------------------------------------------------
+.aula-card {
+    border: 1px solid rgba($navy, .10);
+    border-radius: .9rem;
+    box-shadow: 0 6px 18px rgba($navy, .06);
+    overflow: hidden;
+    transition: box-shadow .18s ease;
+
+    &:hover { box-shadow: 0 10px 26px rgba($navy, .12); }
+
+    .card-body { padding: 1rem 1.1rem 1.15rem; }
+
+    .card-title {
+        font-family: $font-family-display;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: $navy;
+        margin-bottom: .8rem;
+        padding-left: .7rem;
+        border-left: 3px solid $sky; // acento de marca a la izquierda del título
+        line-height: 1.3;
+    }
+}
+
+// Marco responsivo 16:9 sin depender de la clase de Bootstrap (igual en BS4/BS5):
+// el iframe llena el ancho y mantiene la proporción en cualquier viewport.
+.aula-video {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 56.25%; // 16:9
+    height: 0;
+    overflow: hidden;
+    border-radius: .6rem;
+    background: #000;
+
+    iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+}
+
+.aula-audio {
+    margin-top: .9rem;
+    padding-top: .85rem;
+    border-top: 1px solid rgba($navy, .08);
+
+    .aula-audio-label {
+        margin: 0 0 .4rem;
+        font-size: .92rem;
+        color: rgba($navy, .78);
+    }
+    audio {
+        width: 100%;
+        display: block;
+    }
+}
+
+// Móvil: menos padding, título un poco más chico (sin scroll horizontal —
+// todo el ancho es 100% del contenedor).
+@media (max-width: 575px) {
+    .aula-card .card-body { padding: .8rem .85rem .9rem; }
+    .aula-card .card-title { font-size: .98rem; }
 }

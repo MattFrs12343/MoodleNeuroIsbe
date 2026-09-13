@@ -116,7 +116,14 @@ $footer = <<<HTML
   var splash = document.createElement('div');
   splash.className = 'platform-splash';
   splash.setAttribute('aria-hidden', 'true');
-  splash.innerHTML = '<div class="platform-splash-ring"><img src="{$logourl}" alt=""></div>';
+  splash.innerHTML = '<div class="platform-splash-ring"><img alt=""></div>';
+  // Reutiliza la MISMA URL del logo que ya cargó la página (navbar/login) en vez de
+  // una URL con la revisión de tema hardcodeada al generar este footer: esa revisión
+  // quedaba vieja tras cada purge y el navegador bajaba el logo DOS veces (mismo
+  // archivo, dos URLs). Tomándola en runtime del DOM, comparte cache => una sola
+  // descarga y nunca queda desincronizada. Fallback a la URL resuelta por si acaso.
+  var pageLogo = document.querySelector('#logoimage, .navbar-brand img, img.logo');
+  splash.querySelector('img').src = pageLogo ? (pageLogo.currentSrc || pageLogo.src) : '{$logourl}';
   b.insertBefore(splash, b.firstChild);
   var minVisibleMs = 400;
   var shownAt = Date.now();
