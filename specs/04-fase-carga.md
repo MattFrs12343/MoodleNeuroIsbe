@@ -25,8 +25,10 @@
   modulo_shortname;modulo_fullname;modulo_summary;unidad_n;unidad_nombre;
   tipo_recurso;nombre_recurso;descripcion;url_embed;url_dropbox;archivo_relativo
   ```
-  - `tipo_recurso` ∈ `video_embed | video_dropbox | video_label | audio_mp3 | doc_pdf | doc_docx | doc_txt`
+  - `tipo_recurso` ∈ `video_embed | video_dropbox | video_label | audio_mp3 | doc_pdf | doc_docx | doc_pptx | doc_txt`
   - Para `audio_mp3`/`doc_*`: `archivo_relativo` (ruta dentro del dataroot temporal).
+  - `doc_pptx` (añadido 2026-11-18): mismo manejador genérico de archivo que `doc_pdf`/`doc_docx`/
+    `doc_txt`; `display=1` fuerza descarga (igual que `doc_docx`, sin preview nativo en el navegador).
   - `video_label` (2026-09-13, reemplaza a `video_embed` como forma preferida de video):
     crea un `mod_label` con `<a href="https://youtu.be/<ID>">nombre_recurso</a>` en
     `url_embed` (acepta tanto el link `youtu.be/<ID>` como `youtube(-nocookie).com/embed/<ID>`,

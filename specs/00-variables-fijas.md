@@ -86,6 +86,7 @@
 |---|---|
 | NO tocar core | `theme/boost/*`, `lib/base`, `admin/*`, `mod/*` oficiales |
 | Videos | SOLO embed YouTube (no subir al hosting) |
-| Descargas de video | **CAMBIO (2026-09-13)**: ya NO se ofrece descarga vía Dropbox (decisión del desarrollador, motivo: simplificar el flujo — solo se sube a YouTube). Los videos nuevos van únicamente como `video_embed`, sin fila `video_dropbox` ni botón "Baixar". No se aloja mp4 en el host en ningún caso. |
+| Descargas de video | **CAMBIO (2026-09-13)**: ya NO se ofrece descarga vía Dropbox (decisión del desarrollador, motivo: simplificar el flujo — solo se sube a YouTube). No se aloja mp4 en el host en ningún caso. |
+| Formato de video | **CAMBIO (2026-09-13, misma fecha, posterior al cambio de arriba)**: `video_embed` (`mod_url`, clic para ver) también quedó deprecado — el Dr. lo encontró feo. El estándar vigente es `video_label` (tarjeta con título + iframe embebido directo, sin clic). Ver `.claude/skills/importar-contenido/SKILL.md` y `docs/CHANGELOG.md` 2026-09-13/2026-11-02. |
 | Contenido del curso | **RESUELTO (2026-08-30)**: licencia de uso personal, **un solo usuario** (el Dr.). Auto-registro DESHABILITADO; sin altas de terceros. |
 | Idiomas | pt_BR único visible |

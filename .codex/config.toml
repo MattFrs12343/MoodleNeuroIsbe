@@ -1,0 +1,20 @@
+[mcp_servers.mysql]
+command = "npx"
+args = [
+    "-y",
+    "@benborla29/mcp-server-mysql",
+]
+env_vars = ["MYSQL_PASS"]
+
+[mcp_servers.mysql.env]
+MYSQL_HOST = "localhost"
+MYSQL_PORT = "3306"
+MYSQL_USER = "moodle_user"
+MYSQL_DB = "moodle_db"
+
+[mcp_servers.playwright]
+command = "npx"
+args = [
+    "-y",
+    "@playwright/mcp@latest",
+]

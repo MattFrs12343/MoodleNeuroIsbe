@@ -48,6 +48,75 @@ class core_renderer extends \theme_boost\output\core_renderer {
             ]);
         }
 
+        $html .= $this->course_banner_data_html();
+        $html .= $this->assistant_show_data_html();
+
         return $html;
+    }
+
+    /**
+     * El asistente "Dr. Alex" debe aparecer CADA VEZ que el usuario entra a la
+     * plataforma (haya iniciado sesión de nuevo o no). Por eso NO se guarda
+     * ninguna marca: el dato se emite en cada carga de la Página Principal para
+     * usuarios autenticados (que es donde aterriza el login, porque
+     * defaulthomepage = 0). El JS de javascript/asistente.js lo lee y abre el
+     * overlay; si hay videos pendientes, abre directo la recomendación de
+     * "continuar de onde parou".
+     */
+    private function assistant_show_data_html(): string {
+        if (!isloggedin() || isguestuser()) {
+            return '';
+        }
+        if ($this->page->pagelayout !== 'frontpage') {
+            return '';
+        }
+
+        return \html_writer::tag('span', '', [
+            'id' => 'platform-assistant-show',
+            'hidden' => 'hidden',
+        ]);
+    }
+
+    /**
+     * Pedido del desarrollador 2026-11-02: al pasar los cursos a "una página
+     * por Unidade" se perdió el contexto visual de "en qué módulo estoy" y
+     * una forma obvia de volver a "Meus cursos". Mismo patrón que el saludo
+     * de arriba: este método SOLO deja los datos (nombre del curso + URL de
+     * la carátula) en un elemento oculto; additionalhtmlfooter arma el
+     * banner real en JS e inserta un botón "Voltar a Meus cursos".
+     * No se usa background-image+cover (recortaría la carátula): el pedido
+     * fue explícito en ver la imagen COMPLETA, así que el JS la pone como
+     * <img> normal (ancho 100%, alto automático, nada se recorta).
+     */
+    private function course_banner_data_html(): string {
+        $course = $this->page->course;
+        if (!$course || (int)$course->id === SITEID || $this->page->pagelayout !== 'course') {
+            return '';
+        }
+
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $imageurl = '';
+        $imagefile = \course_get_courseimage($course);
+        if ($imagefile) {
+            $imageurl = \moodle_url::make_pluginfile_url(
+                $imagefile->get_contextid(),
+                $imagefile->get_component(),
+                $imagefile->get_filearea(),
+                null, // Ver CHANGELOG 2026-09-13: course/overviewfiles NO lleva itemid en la URL.
+                $imagefile->get_filepath(),
+                $imagefile->get_filename()
+            )->out(false);
+        }
+
+        return \html_writer::tag('span', '', [
+            'id' => 'platform-course-banner-data',
+            'hidden' => 'hidden',
+            'data-fullname' => format_string($course->fullname),
+            'data-image' => $imageurl,
+            // Lo usa el asistente (javascript/asistente.js) para asociar el
+            // progreso de video al curso correcto y armar "Último curso".
+            'data-courseid' => (string)$course->id,
+        ]);
     }
 }

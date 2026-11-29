@@ -15,6 +15,25 @@ body {
     color: $navy;
 }
 
+// ---------------------------------------------------------------------------
+// Base "se siente nativo en el celular" (pedido 2026-11-02: "que no tenga
+// ese efecto de poder mover todo, que sea estático"). Lo que describe
+// coincide con dos cosas que SOLO pasan en hardware real, nunca en el
+// emulador de Chrome: (1) al hacer scroll más allá del borde de la página,
+// iOS/Android "estiran" o disparan pull-to-refresh — se siente como que
+// "todo se puede mover" en vez de quedarse fijo; (2) el flash gris/celeste
+// que pinta el navegador sobre cualquier botón/link al tocarlo, que suma a
+// esa sensación de pagina-web-no-app. Ambos son CSS puro, sin JS.
+// ---------------------------------------------------------------------------
+html {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none; // frena el rubber-band / pull-to-refresh de la página
+}
+
+a, button, .btn, [role="button"] {
+    touch-action: manipulation; // sin demora de 300ms a doble-tap-zoom
+}
+
 // El logo (PNG de alta resolución) viene con clase Bootstrap `img-fluid`
 // (width:100% del contenedor) — sin tope se estira gigante. Se limita en todos lados.
 .navbar-brand img,
@@ -735,6 +754,73 @@ body.pagelayout-frontpage {
             color: #fff;
         }
     }
+
+    // Vistas "Lista" / "Resumo" de "Meus cursos" (el selector de vista nativo
+    // de myoverview, al lado del buscador) — son DOS templates distintos
+    // (verificado en vivo con la extensión de Chrome, no el mismo elemento
+    // como se asumió en un primer intento): Resumo usa `.summary-image`
+    // (`.course-summaryitem`), Lista usa `.list-image` (`li.course-listitem`)
+    // — mismo problema en los dos. Distinto del de la vista "Cartão" ya
+    // arreglada arriba. Reportado 2026-11-02 ("no se ven los banners
+    // completos"): Moodle fuerza una miniatura CUADRADA de 80×80px con
+    // `background-size:cover` — para un banner 3:1 eso recorta y deja ver
+    // solo el tercio central (el título quedaba cortado a la mitad, ej.
+    // "atomía" en vez de "Neuroanatomia"). Se libera el ancho/alto fijo
+    // (hereda el ancho real de la columna, `aspect-ratio` como en el resto
+    // del sitio) y se ancla el recorte a la izquierda (`background-position:
+    // left center`), que es donde vive el título horneado en la imagen —
+    // mismo criterio ya usado en el resto del sitio.
+    .summary-image,
+    .list-image {
+        width: 100%;
+        height: auto;
+        aspect-ratio: #{"3 / 1"};
+        background-size: cover;
+        background-position: left center;
+        background-color: $mist;
+        border-radius: $card-radius;
+    }
+
+    // Las dos vistas además envuelven imagen+texto en una fila Bootstrap
+    // (`.row` > `.col-md-2` imagen + `.col-md-9`/`10` texto): con eso el
+    // ancho real de la carátula quedaba atado a 1/6 de la fila (~130px),
+    // todavía chica. Pedido explícito 2026-11-02 (usuario de edad avanzada,
+    // necesita leer el banner con claridad, "que se vea grande... como en
+    // la página principal"): se apila en columna — imagen arriba a TODO el
+    // ancho de la fila, texto debajo — en vez de lado a lado.
+    .course-summaryitem > .row,
+    .course-listitem > .row {
+        flex-direction: column;
+
+        > [class*="col-"] {
+            max-width: 100%;
+            flex: 0 0 100%;
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+    .course-summaryitem .summary-image,
+    .course-listitem .list-image {
+        margin-bottom: .75rem;
+    }
+
+    // Solo mobile (< 768px, el breakpoint `md` de Bootstrap — en desktop el
+    // apilado de arriba ya se ve bien, pedido explícito 2026-11-02: "no me
+    // toques la vista de PC"). Con el banner grande a todo el ancho, el
+    // borde/separador nativo entre ítems (`.list-group-item`, una línea tenue
+    // de 1px) quedaba casi invisible contra las imágenes — se notaba "todo
+    // unido". Se restaura la sensación de tarjeta propia por curso: borde,
+    // esquinas redondeadas y separación real entre uno y el siguiente.
+    @media (max-width: 767.98px) {
+        .course-summaryitem,
+        .course-listitem {
+            border: 1px solid rgba($navy, .10) !important;
+            border-radius: $card-radius !important;
+            overflow: hidden;
+            margin-bottom: 1rem !important;
+            box-shadow: 0 2px 10px rgba($navy, .06);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -748,7 +834,15 @@ body.pagelayout-frontpage {
 // (el nombre escrito dentro del banner quedaba ilegible). Se reconstruye como
 // grilla de tarjetas con el banner a ancho completo.
 // ---------------------------------------------------------------------------
-.frontpage-course-list-all {
+// "NeuroCurso" lleva a course/index.php?categoryid=5 (listado nativo de una
+// categoría) — usa el MISMO renderer/markup (.coursebox) que "Cursos
+// disponíveis", pero con un contenedor distinto: ahí `coursecat_helper` no
+// trae un `class` custom, así que cae en el default genérico `.courses` en
+// vez de `.frontpage-course-list-all` — por eso ese arreglo nunca llegó a
+// esa página (reportado 2026-11-02: "no se ve bien en PC"). Mismo bloque de
+// reglas para ambos contenedores en vez de duplicarlo.
+.frontpage-course-list-all,
+.courses {
     display: grid;
     gap: 1.25rem;
     grid-template-columns: 1fr;
@@ -1098,4 +1192,960 @@ a:focus-visible, button:focus-visible, .btn:focus-visible {
 @media (max-width: 575px) {
     .aula-card .card-body { padding: .8rem .85rem .9rem; }
     .aula-card .card-title { font-size: .98rem; }
+}
+
+// ---------------------------------------------------------------------------
+// Selector de aulas — en Unidades con 5+ aulas, un script en
+// additionalhtmlfooter (ver theme/plataforma/cli/apply_site_config.php)
+// reemplaza la lista apilada de `.aula-card` por un selector lateral + un
+// único reproductor grande (pedido del desarrollador 2026-11-02: evitar
+// perderse scrolleando secciones con hasta 122 tarjetas). Las tarjetas
+// originales quedan intactas en el DOM, solo ocultas (display:none por JS):
+// si el script no corre, se ve la lista de siempre, sin romper nada.
+//
+// Corrección 2026-11-02: la v1 se veía como "una tarjeta resumen más" en vez
+// de dominar la pantalla (pedido explícito: "todo el sidebar ocupar la parte
+// izquierda y en grande la derecha"). Ahora, desde 992px, la fila completa
+// ocupa la mayor parte del alto de pantalla (min-height en vh) y el sidebar
+// se ESTIRA a esa misma altura completa (align-items: stretch, sin su propio
+// max-height — si la lista no entra, scrollea adentro); el reproductor queda
+// centrado verticalmente dentro de una tarjeta igual de alta. El tamaño del
+// propio iframe sigue atado al ancho (16:9, misma técnica robusta que
+// .aula-video de siempre) — lo que crece es el espacio que lo enmarca, no se
+// fuerza un aspect-ratio dentro de un flex (evita el tipo de bug de unidades
+// mezcladas en SCSS ya documentado en esta skill).
+// Mobile-first: reproductor arriba (orden natural, sensación "pantalla
+// completa" en la pantalla chica, sin alto forzado), selector debajo con
+// scroll propio; desde 992px pasan a fila con el selector a la izquierda.
+// ---------------------------------------------------------------------------
+.aula-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+
+    @media (min-width: 992px) {
+        flex-direction: row;
+        align-items: stretch;
+        // `height` (no `min-height`): con min-height, una lista larga (ej. 94
+        // vídeos) no scrollea adentro de `.aula-picker-sidebar` como dice su
+        // comentario — estira TODA la fila (y con ella el video, vía
+        // align-items:stretch) a la altura natural de la lista completa.
+        // Medido en vivo: picker de 94 ítems llegaba a 6062px de alto con un
+        // iframe de video de 335×5952px (carátula de YouTube estirada y
+        // pixelada). `height` fija el alto real de la fila en 70vh, así el
+        // overflow-y:auto del sidebar sí tiene contra qué recortar/scrollear.
+        height: 70vh;
+    }
+}
+
+// En modo edición el selector se arma igual (si no, la cuenta de
+// admin/profesor nunca lo ve, navega casi siempre con edición activada) pero
+// SIN ocultar la lista editable de abajo — esta etiqueta deja claro que es
+// una vista previa y que lo que se gestiona/reordena es la lista de debajo.
+.aula-picker-editing-preview {
+    position: relative;
+    border: 1px dashed rgba($blue-deep, .35);
+    border-radius: 1rem;
+    padding: .6rem;
+
+    &::before {
+        content: "Pré-visualização do seletor de aulas (modo de edição)";
+        display: block;
+        width: 100%;
+        font-family: $font-family-monospace;
+        font-size: .68rem;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $blue-deep;
+        margin-bottom: .5rem;
+    }
+}
+
+.aula-picker-player {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0; // evita que un título largo empuje el layout flex
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid rgba($navy, .10);
+    border-radius: .9rem;
+    box-shadow: 0 6px 18px rgba($navy, .06);
+    padding: 1.25rem 1.4rem 1.5rem;
+
+    @media (min-width: 992px) {
+        order: 1;
+
+        // Desde 992px el video LLENA el alto disponible de la tarjeta (no
+        // queda chico y centrado con espacio en blanco alrededor): título y
+        // audio son flex:0 0 auto (su alto natural), el video es el único
+        // flex:1 — se queda con todo el resto. `min-height:0` es necesario
+        // para que un hijo flex pueda achicarse por debajo de su contenido
+        // (si no, el iframe fuerza el alto del contenedor hacia arriba).
+        // Sin `.aula-video` (sin el truco padding-bottom:56.25%, que ata el
+        // alto SOLO al ancho): el rectángulo resultante no es exactamente
+        // 16:9 en todas las pantallas, pero YouTube hace letterbox/pillarbox
+        // solo adentro de su propio iframe — se ve bien igual, sin recortar
+        // nada, y así es como el video aprovecha TODO el alto, no solo el
+        // ancho.
+        .aula-video {
+            position: relative;
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            height: auto;
+            padding-bottom: 0;
+            border-radius: .6rem;
+            overflow: hidden;
+            background: #000;
+
+            iframe {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                border: 0;
+            }
+        }
+    }
+}
+
+.aula-picker-title {
+    font-family: $font-family-display;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: $navy;
+    margin-bottom: 1rem;
+    padding-left: .7rem;
+    border-left: 3px solid $sky; // mismo acento que .aula-card .card-title
+    line-height: 1.3;
+    flex: 0 0 auto;
+}
+
+// Reusa el audio fusionado (lote 1, 16 aulas de mod02) cuando la aula
+// seleccionada lo trae — se mueve el nodo original tal cual, sin rearmarlo.
+.aula-picker-audio {
+    flex: 0 0 auto;
+    margin-top: 1.1rem;
+    padding-top: .9rem;
+    border-top: 1px solid rgba($navy, .08);
+
+    &:empty { display: none; margin: 0; padding: 0; border: 0; }
+
+    audio { width: 100%; display: block; }
+}
+
+.aula-picker-sidebar {
+    order: 1;
+    flex: 0 0 auto;
+    background: $mist;
+    border: 1px solid rgba($navy, .08);
+    border-radius: .9rem;
+    padding: .9rem;
+    max-height: 24rem;
+    overflow-y: auto;
+
+    @media (min-width: 992px) {
+        order: 0;
+        flex: 0 0 22rem;
+        max-height: none; // se estira al alto real de la fila (align-items:stretch)
+        overflow-y: auto; // si la lista no entra en ese alto, scrollea adentro
+    }
+}
+
+.aula-picker-sidebar-heading {
+    font-family: $font-family-monospace;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: $gray;
+    padding: .2rem .5rem .65rem;
+}
+
+.aula-picker-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+}
+
+.aula-picker-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: .4rem;
+    padding: .55rem .65rem;
+    font-size: .88rem;
+    line-height: 1.32;
+    color: $navy;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+
+    &:hover { background: rgba($blue, .08); }
+
+    &:focus {
+        outline: 2px solid $sky;
+        outline-offset: -2px;
+    }
+
+    &.is-active {
+        background: rgba($blue-deep, .1);
+        border-left-color: $sky;
+        font-weight: 600;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Course index (drawer nativo de Moodle 4.5: panel izquierdo con la lista de
+// Unidades del módulo, con toggle propio) — vestido con la marca en vez de
+// dejarlo con el gris por defecto de Boost. Pedido del desarrollador
+// 2026-11-02: "un sidebar a la izquierda que ayude a ver las secciones de
+// todo ese módulo" — resultó que Moodle YA trae esto nativo
+// (`core_course_drawer()`/`theme_boost-drawers-courseindex`, abierto por
+// defecto salvo que el usuario lo haya cerrado antes — se reseteó esa
+// preferencia para `admin`/`dr_jcabello`), solo hacía falta notarlo y
+// vestirlo. A propósito NO se toca ancho/posición/transform del drawer (la
+// animación de apertura/cierre + el comportamiento responsive que empuja el
+// contenido en pantallas anchas) — es mecanismo nativo ya probado y
+// accesible (role=tree), y tocarlo a ciegas sin poder probar la interacción
+// real es mucho riesgo para poco beneficio; solo se recolorea.
+// ---------------------------------------------------------------------------
+#theme_boost-drawers-courseindex {
+    background: linear-gradient(180deg, #0d2c4d 0%, $navy 100%) !important;
+    color: rgba(255, 255, 255, .88);
+
+    .drawerheader {
+        border-bottom: 1px solid rgba(255, 255, 255, .12);
+
+        .drawertoggle, #courseindexdrawercontrolsmenubutton {
+            color: rgba(255, 255, 255, .8);
+            &:hover { color: $sky-soft; }
+        }
+    }
+
+    .courseindex-link {
+        color: rgba(255, 255, 255, .85) !important;
+
+        &:hover { color: $sky-soft !important; }
+    }
+
+    // El ícono de flecha (expandir/colapsar Unidade) es un SVG oscuro de
+    // fábrica — invertido para que se vea sobre el fondo navy.
+    .courseindex-chevron .icon {
+        filter: invert(1) brightness(1.6);
+    }
+
+    // Unidade actual (la que se está viendo): acento de marca a la izquierda,
+    // mismo lenguaje visual que `.aula-card .card-title`/`.aula-picker-title`.
+    .courseindex-section.current > .courseindex-item {
+        border-left: 3px solid $sky;
+        background: rgba(255, 255, 255, .06);
+
+        .courseindex-link {
+            color: #fff !important;
+            font-weight: 600;
+        }
+    }
+
+    // Lista de aulas dentro de cada Unidade (subnivel) — más chica y tenue,
+    // el protagonismo lo tienen los nombres de Unidade, no las aulas sueltas
+    // (eso ya lo resuelve el selector grande de la propia página).
+    .courseindex-sectioncontent .courseindex-link {
+        color: rgba(255, 255, 255, .6) !important;
+        font-size: .85rem;
+
+        &:hover { color: $sky-soft !important; }
+    }
+
+    .current-badge {
+        background: $sky !important;
+    }
+}
+
+// Botón que abre/cierra el drawer (ícono en la fila superior, antes del
+// navbar) — mismo tratamiento claro que el resto de los íconos del navbar
+// oscuro, para que se note que es interactivo.
+.drawer-toggler.drawer-left-toggle .btn {
+    color: rgba(255, 255, 255, .85);
+    &:hover { color: $sky-soft; }
+}
+
+// ---------------------------------------------------------------------------
+// Carpeta "NeuroCurso" — agrupa los 4 cursos nuevos (neuroanat/tenvideo/
+// tenlives/ten2afase, ver CHANGELOG 2026-11-02) en una sola tarjeta dentro de
+// "Seus módulos" y "Meus cursos", insertada por JS (additionalhtmlfooter) en
+// el lugar de las 4 tarjetas sueltas — Moodle sigue listando los 4 cursos
+// recursivo por categoría tal cual (no se tocó el renderer), esto solo
+// reordena el DOM ya renderizado. El JS le pone literalmente la clase
+// `coursebox`/`course-card` a la carpeta para heredar gratis el look de
+// %course-tile (fondo/radio/sombra/hover ya definidos arriba) — acá solo se
+// completa el contenido interno con el degradado + ícono de carpeta.
+// ---------------------------------------------------------------------------
+.module-folder-tile {
+    padding: 0 !important;
+
+    .module-folder-link {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 220px;
+        padding: 1.5rem 1rem;
+        background: linear-gradient(135deg, $navy 0%, $blue-deep 55%, $blue 100%);
+        text-decoration: none;
+
+        &:hover, &:focus {
+            text-decoration: none;
+        }
+    }
+    .module-folder-icon svg {
+        display: block;
+    }
+    .module-folder-title {
+        font-family: $font-family-display;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+    }
+    .module-folder-count {
+        font-family: $font-family-monospace;
+        font-size: .72rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .75);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Banner del módulo + botón "Voltar a Meus cursos" al tope de cada página de
+// Unidade (pedido 2026-11-02: al pasar a "una página por Unidade" se perdió
+// el contexto visual de en qué módulo se está, y una forma obvia de volver).
+// Datos dejados por standard_top_of_body_html() (classes/output/core_renderer.php,
+// #platform-course-banner-data), HTML armado por additionalhtmlfooter. La
+// carátula va como <img> normal (width:100%, height:auto) — NO
+// background-image+cover: el pedido fue ver la imagen COMPLETA, sin recortar.
+// ---------------------------------------------------------------------------
+.course-page-banner {
+    position: relative;
+    margin: 0 0 1.5rem;
+    border-radius: 0 0 1rem 1rem;
+    overflow: hidden;
+    background: linear-gradient(135deg, $navy 0%, $blue-deep 55%, $blue 100%);
+}
+
+.course-page-banner-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem 1rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .9);
+    background: rgba(0, 0, 0, .22);
+    text-decoration: none;
+
+    &:hover, &:focus {
+        color: #fff;
+        background: rgba(0, 0, 0, .34);
+        text-decoration: none;
+    }
+    svg { display: block; }
+}
+
+.course-page-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.course-page-banner-title {
+    margin: 0;
+    padding: .9rem 1.25rem 1.1rem;
+    font-family: $font-family-display;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    background: $navy;
+}
+
+// Sin carátula todavía (cursos nuevos sin imagen subida, ver respuesta sobre
+// dimensiones/estilo recomendado) — degradado de marca solo, título
+// centrado con más aire en vez de pegado abajo de una imagen que no existe.
+.course-page-banner.no-image .course-page-banner-title {
+    background: none;
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+    font-size: 1.5rem;
+}
+
+@media (max-width: 575px) {
+    .course-page-banner-title { font-size: 1.05rem; }
+}
+
+// ---------------------------------------------------------------------------
+// Asistente "Dr. Alex" + barra "Continuar de onde parou" (pedido 2026-11-07)
+//
+// Overlay de bienvenida a pantalla completa con fondo difuminado y la imagen
+// del doctor sangrando contra el borde inferior/izquierdo. El HTML y los
+// textos los arma javascript/asistente.js (pt-BR). En móvil la imagen pasa
+// arriba y la tarjeta se ancla abajo como una hoja.
+// ---------------------------------------------------------------------------
+
+@keyframes platform-assistant-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes platform-assistant-rise {
+    from { opacity: 0; transform: translateY(18px) scale(.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.platform-assistant {
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    overflow: hidden;
+    animation: platform-assistant-fade .25s ease-out both;
+}
+
+.platform-assistant[hidden] { display: none !important; }
+
+// El atributo hidden debe ganarle a los display propios de los hijos
+// (p. ej. .platform-assistant-shortcut es inline-flex y [data-assistant-last]
+// arranca oculto). Sin esto, la hoja de estilos del autor pisa al UA.
+.platform-assistant [hidden] { display: none !important; }
+
+.platform-assistant-backdrop {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(120% 90% at 15% 100%, rgba(27, 94, 155, .35) 0%, rgba(10, 37, 64, .72) 60%),
+        rgba(10, 37, 64, .5);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+}
+
+.platform-assistant-stage {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem 2.5rem;
+    // Los clicks en zonas vacías atraviesan la stage y cierran el overlay
+    // (el backdrop recibe el click); la tarjeta reactiva los suyos.
+    pointer-events: none;
+}
+
+.platform-assistant-doctor {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 44vw;
+    max-width: 600px;
+    margin: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 24px 48px rgba(3, 18, 36, .45));
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 96vh;
+        object-fit: contain;
+        object-position: left bottom;
+    }
+}
+
+.platform-assistant-card {
+    position: relative;
+    z-index: 2;
+    width: 430px;
+    max-width: 42vw;
+    max-height: 88vh;
+    margin-right: 4vw;
+    padding: 2.25rem 2rem 1.75rem;
+    overflow-y: auto;
+    pointer-events: auto;
+    background: #fff;
+    border-radius: 1.25rem;
+    box-shadow: 0 30px 80px rgba(3, 18, 36, .5);
+    animation: platform-assistant-rise .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.platform-assistant-close {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(10, 37, 64, .06);
+    color: $navy;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover, &:focus {
+        background: rgba(10, 37, 64, .12);
+        color: $navy;
+    }
+}
+
+.platform-assistant-eyebrow {
+    margin: 0 0 .4rem;
+    font-family: $font-family-monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $blue-deep;
+}
+
+.platform-assistant-title {
+    margin: 0 0 .85rem;
+    font-family: $font-family-display;
+    font-size: 1.9rem;
+    line-height: 1.12;
+    font-weight: 700;
+    color: $navy;
+}
+
+.platform-assistant-name { white-space: nowrap; }
+
+.platform-assistant-text {
+    margin: 0 0 1.4rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #33506e;
+}
+
+.platform-assistant-primary {
+    width: 100%;
+    padding: .8rem 1rem;
+    border-radius: .7rem;
+    font-weight: 700;
+}
+
+.platform-assistant-skip {
+    display: block;
+    width: 100%;
+    margin-top: .75rem;
+    padding: .4rem;
+    border: 0;
+    background: none;
+    color: #5b7590;
+    font-size: .9rem;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover, &:focus { color: $navy; }
+}
+
+.platform-assistant-list {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.platform-assistant-item { position: relative; }
+
+.platform-assistant-item-link {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .85rem 2.35rem .85rem .9rem; // extra derecha: botón quitar (×)
+    border: 1px solid rgba(19, 64, 116, .14);
+    border-radius: .85rem;
+    background: #f6f9fc;
+    text-decoration: none;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+
+    &:hover, &:focus {
+        border-color: $blue-deep;
+        background: #fff;
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+}
+
+.platform-assistant-item-remove {
+    position: absolute;
+    top: .4rem;
+    right: .35rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #7a90a6;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover, &:focus {
+        background: rgba(10, 37, 64, .08);
+        color: $navy;
+    }
+}
+
+.platform-assistant-item-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
+}
+
+.platform-assistant-item-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: $navy;
+}
+
+.platform-assistant-item-meta {
+    font-size: .78rem;
+    color: #5b7590;
+}
+
+.platform-assistant-item-progress {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(19, 64, 116, .12);
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, $blue-deep 0%, $sky 100%);
+    }
+}
+
+.platform-assistant-item-cta {
+    flex: 0 0 auto;
+    padding: .4rem .7rem;
+    border-radius: .5rem;
+    background: $blue-deep;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.platform-assistant-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin: 0 0 .5rem;
+}
+
+.platform-assistant-shortcut {
+    display: inline-flex;
+    align-items: center;
+    padding: .55rem .9rem;
+    border: 1px solid rgba(19, 64, 116, .2);
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: $blue-deep;
+    text-decoration: none;
+
+    &:hover, &:focus {
+        background: rgba(19, 64, 116, .08);
+        color: $blue-deep;
+        text-decoration: none;
+    }
+}
+
+// Bloquea el scroll de la página mientras el overlay está abierto.
+html.platform-assistant-open,
+body.platform-assistant-open { overflow: hidden; }
+
+// ---------------------------------------------------------------------------
+// Barra "Continuar de onde parou" (se inserta en el flujo de la página)
+// ---------------------------------------------------------------------------
+
+.platform-resume-bar {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin: 0 0 1.5rem;
+    padding: .85rem 1rem;
+    border-left: 4px solid $blue-deep;
+    border-radius: .85rem;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(10, 37, 64, .14);
+    animation: platform-assistant-rise .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.platform-resume-bar-avatar {
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $navy 0%, $blue-deep 100%);
+
+    picture, img {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    img {
+        object-fit: cover;
+        object-position: top center;
+    }
+}
+
+.platform-resume-bar-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+}
+
+.platform-resume-bar-title {
+    font-family: $font-family-display;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $navy;
+}
+
+.platform-resume-bar-meta {
+    overflow: hidden;
+    font-size: .8rem;
+    color: #5b7590;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.platform-resume-bar-cta {
+    flex: 0 0 auto;
+    padding: .5rem 1rem;
+    border-radius: .55rem;
+    background: $blue-deep;
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover, &:focus {
+        background: #0e3259;
+        color: #fff;
+        text-decoration: none;
+    }
+}
+
+.platform-resume-bar-close {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(10, 37, 64, .06);
+    color: #5b7590;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover, &:focus {
+        background: rgba(10, 37, 64, .12);
+        color: $navy;
+    }
+}
+
+@media (max-width: 991px) {
+    .platform-assistant-stage { padding: 1.25rem; }
+
+    .platform-assistant-doctor {
+        width: 40vw;
+        max-width: 420px;
+    }
+
+    .platform-assistant-card {
+        width: 420px;
+        max-width: 52vw;
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .platform-assistant {
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .platform-assistant-stage {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .platform-assistant-doctor {
+        // En móvil se muestra grande pero con menos zoom lateral que antes
+        // (105vw en vez de 120vw) para que se vea mejor el Dr.; `cover` +
+        // `overflow:hidden` mantiene el borde inferior del archivo detrás de
+        // la tarjeta (sin exponer el corte del cuerpo).
+        top: 1vh;
+        top: 1dvh;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: 105vw;
+        max-width: 520px;
+        height: 74vh;
+        height: 74dvh;
+        max-height: none;
+        overflow: hidden;
+        transform: translateX(-50%);
+
+        img {
+            width: 100%;
+            height: 100%;
+            max-height: none;
+            object-fit: cover;
+            object-position: center 12%;
+        }
+    }
+
+    .platform-assistant-card {
+        width: 100%;
+        max-width: none;
+        max-height: 62vh;
+        max-height: 62dvh;
+        margin: 0;
+        // padding-top extra: deja espacio al botón cerrar (absoluto) sin que
+        // se monte sobre el eyebrow/título. padding-bottom respeta safe-area.
+        padding: 2.35rem 1.25rem 1.25rem;
+        padding-bottom: unquote("calc(1.15rem + env(safe-area-inset-bottom, 0px))");
+        border-radius: 1.25rem 1.25rem 0 0;
+    }
+
+    .platform-assistant-title {
+        font-size: 1.55rem;
+        line-height: 1.15;
+        padding-right: 2.25rem; // no chocar con el botón cerrar
+    }
+
+    .platform-assistant-close {
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.6rem;
+    }
+
+    .platform-assistant-text { margin-bottom: 1.1rem; }
+
+    .platform-assistant-primary,
+    .platform-assistant-skip {
+        min-height: 44px;
+    }
+
+    .platform-assistant-item-link {
+        flex-wrap: wrap;
+        gap: .6rem .75rem;
+        padding: .8rem 2.35rem .8rem .85rem; // mantiene espacio para la ×
+    }
+
+    .platform-assistant-item-remove {
+        width: 2.1rem;
+        height: 2.1rem;
+        top: .3rem;
+        right: .25rem;
+    }
+
+    .platform-assistant-item-body {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .platform-assistant-item-cta {
+        margin-left: auto;
+    }
+
+    .platform-assistant-shortcut {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 575px) {
+    .platform-resume-bar {
+        display: grid;
+        grid-template-columns: 3rem 1fr 2rem;
+        align-items: center;
+        gap: .5rem .75rem;
+        padding: .75rem .85rem;
+    }
+
+    .platform-resume-bar-avatar {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .platform-resume-bar-text {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .platform-resume-bar-close {
+        grid-row: 1;
+        grid-column: 3;
+        margin: 0;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .platform-resume-bar-cta {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        width: 100%;
+        text-align: center;
+    }
+
+    // En móvil sobra el nombre del curso: con el aula + el minuto alcanza y
+    // así el texto no se corta. Si igual no entra, se recorta a 2 líneas.
+    .platform-resume-bar-course { display: none; }
+
+    .platform-resume-bar-meta {
+        display: -webkit-box;
+        overflow: hidden;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .platform-assistant,
+    .platform-assistant-card,
+    .platform-resume-bar { animation: none !important; }
 }

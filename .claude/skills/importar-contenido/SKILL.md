@@ -15,24 +15,56 @@ tipo_recurso;nombre_recurso;descripcion;url_embed;url_dropbox;archivo_relativo
 ```
 Plantilla de ejemplo (las 6 filas tipo): `specs/plantillas/lista_ejemplo.csv`.
 
-`tipo_recurso` ∈ `video_embed | video_dropbox | audio_mp3 | doc_pdf | doc_docx | doc_txt`.
+`tipo_recurso` ∈ `video_embed | video_dropbox | video_label | audio_mp3 | doc_pdf | doc_docx | doc_pptx | doc_txt`.
 Para `audio_mp3`/`doc_*` es obligatorio `archivo_relativo` (ruta existente en disco).
 
+`doc_pptx` (añadido 2026-11-18, lote `neuropatia`): mismo `add_file_resource()` genérico que
+`doc_pdf`/`doc_docx`/`doc_txt`, sin lógica propia aparte del `display` (ver tabla abajo). Para
+**fusionar un audio dentro de la misma tarjeta de un `video_label` ya existente** (en vez de
+crearlo como recurso aparte) no hay soporte de CSV — es una operación manual puntual, ver
+`docs/CHANGELOG.md` 2026-09-13 (mod02) y 2026-11-18 (neuropatia) para el patrón exacto
+(`file_storage` directo a `mod_label`/`intro`, sin pasar por este script).
+
+**`video_embed`/`video_dropbox` están DEPRECADOS desde 2026-09-13** (ver
+`specs/00-variables-fijas.md` §5 y `docs/CHANGELOG.md` 2026-09-13): el Dr. encontró feo el
+formato de enlace simple (clic para ver en página aparte) y ya no se usa Dropbox para
+descarga. El estándar real vigente para video es **`video_label`**: crea un `mod_label`
+con una tarjeta (`<div class="card aula-card">` + `<h5>` con el nombre + `<div class="aula-video">`
+con un `<iframe loading="lazy">` a `youtube-nocookie.com/embed/<ID>`) — título visible y
+reproductor embebido directo en la página del curso, sin clic extra, sin cargar video.js.
+Si un CSV nuevo trae `video_embed`, **no asumir que está bien así**: confirmar con quien lo
+pidió si corresponde convertirlo a `video_label` para que coincida con el resto del contenido
+ya cargado (pasó una vez, ver entrada 2026-11-02 del CHANGELOG).
+
 ## Convención `display` del `mod_url` / `mod_resource`
-- `video_embed` → `mod_url`, `display=1` (embebido en la página).
-- `video_dropbox` → `mod_url`, `display=3` (nueva ventana/popup).
-- `doc_docx` → `mod_resource`, `display=1` fuerza descarga; el resto (`pdf`, `txt`) usa
+- `video_embed` (deprecado) → `mod_url`, `display=1` (embebido en la página, requiere clic).
+- `video_dropbox` (deprecado) → `mod_url`, `display=3` (nueva ventana/popup).
+- `video_label` (estándar actual) → `mod_label`, ver tarjeta arriba; no usa `display`.
+- `doc_docx`/`doc_pptx` → `mod_resource`, `display=1` fuerza descarga; el resto (`pdf`, `txt`) usa
   el valor por defecto (previsualización/en línea).
 
 ## Uso del script
 ```
 php local/importcontenido/cli/importar.php --archivo=lista.csv --categoria=Módulos [--dryrun]
 ```
-- `--dryrun`: valida y muestra qué se crearía, sin tocar la base de datos. **Usar siempre
-  primero** con un CSV nuevo o modificado.
+- **`--dryrun` NO es completamente inocuo**: valida filas y solo omite la creación de
+  *recursos* (`add_resource()`), pero `get_or_create_course()` y `ensure_section()` SÍ se
+  ejecutan igual y SÍ crean curso/secciones reales en la base de datos aunque se pase
+  `--dryrun`. Si el CSV define un `modulo_shortname` que no existe todavía, correr con
+  `--dryrun` ya deja ese curso creado (vacío) en producción. Para probar sin ningún efecto
+  real, usar un `modulo_shortname` descartable (canario) y borrarlo después con
+  `delete_course()`, no confiar en que `--dryrun` es reversible por sí solo.
 - El script es idempotente por curso: detecta `modulo_shortname` existente y no lo duplica;
   los recursos SÍ se vuelven a crear si se re-ejecuta (evitar re-importar filas ya cargadas).
 - Requiere `course/lib.php` y `course/modlib.php` (este último provee `create_module()`).
+- `get_category_id()` busca la categoría por `--categoria` (nombre) **sin filtrar por
+  parent** — la categoría real "Módulos" vive anidada bajo "Plataforma" (`parent=2`), no en
+  la raíz; si hay nombres duplicados (ya los hay: dos categorías "Módulos", una con los
+  cursos reales y otra con solo `mod00`) elige la de mayor `coursecount`. Antes de este fix
+  (2026-11-02) la función filtraba por `parent=0`, nunca coincidía con la real, y crear un
+  curso nuevo (shortname que no existe) habría generado una tercera categoría "Módulos"
+  huérfana en la raíz — no se había notado porque todos los lotes anteriores reusaban
+  cursos ya existentes y nunca llegaban a ejecutar esa rama.
 
 ## Verificación SQL post-import
 ```sql

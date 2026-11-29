@@ -83,11 +83,18 @@ function read_csv(string $path): array {
     return $rows;
 }
 
-/** Devuelve el id de la categoría por nombre (la crea si falta). */
+/**
+ * Devuelve el id de la categoría por nombre (la crea si falta).
+ * No filtra por parent=0: la categoría real "Módulos" vive anidada bajo
+ * "Plataforma" (parent=2), no en la raíz. Si hay nombres duplicados
+ * (ya ocurrió: dos categorías "Módulos" por creación manual previa), se
+ * elige la que tiene cursos reales (coursecount) en vez de crear una tercera.
+ */
 function get_category_id(string $name): int {
     global $DB;
-    if ($cat = $DB->get_record('course_categories', ['name' => $name, 'parent' => 0])) {
-        return (int)$cat->id;
+    $cats = $DB->get_records('course_categories', ['name' => $name], 'coursecount DESC, id ASC');
+    if ($cats) {
+        return (int)reset($cats)->id;
     }
     $cat = \core_course_category::create((object)[
         'name' => $name,
@@ -145,7 +152,7 @@ function add_resource(array $row, int $courseid, int $sectionnum): void {
         return;
     }
 
-    if (in_array($type, ['audio_mp3', 'doc_pdf', 'doc_docx', 'doc_txt'], true)) {
+    if (in_array($type, ['audio_mp3', 'doc_pdf', 'doc_docx', 'doc_pptx', 'doc_txt'], true)) {
         add_file_resource($row, $courseid, $sectionnum);
         return;
     }
@@ -216,7 +223,8 @@ function add_file_resource(array $row, int $courseid, int $sectionnum): void {
     $mod->name          = $row['nombre_recurso'];
     $mod->showdescription = 1;
     $mod->introeditor   = ['text' => $row['descripcion'], 'format' => FORMAT_HTML, 'itemid' => 0];
-    $mod->display       = $row['tipo_recurso'] === 'doc_docx' ? 1 : 0; // docx: fuerzo descarga
+    // docx/pptx: fuerzo descarga (sin preview nativo confiable en el navegador).
+    $mod->display       = in_array($row['tipo_recurso'], ['doc_docx', 'doc_pptx'], true) ? 1 : 0;
     $cm = create_module($mod);
 
     // create_module()/add_moduleinfo() devuelven el id del course_module en

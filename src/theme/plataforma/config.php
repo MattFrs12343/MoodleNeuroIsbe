@@ -12,6 +12,12 @@ $THEME->scss   = function($theme) {
     return theme_plataforma_get_main_scss_content($theme);
 };
 
+// Asistente "Dr. Alex" + registro de progreso de video (2026-11-07). Se sirve
+// mediado por theme/javascript.php (con la revisión del tema), no como URL
+// estática: evita problemas de caché tras cada purge. El archivo vive en
+// theme/plataforma/javascript/asistente.js.
+$THEME->javascripts_footer = ['asistente'];
+
 $THEME->enable_dock = false;
 
 // Pedido del desarrollador: el Dr. (rol "user") no necesita el enlace "Painel"
